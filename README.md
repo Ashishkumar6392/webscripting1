@@ -28,7 +28,33 @@
   Downloads images from the internet and saves them locally.
 
 - price_tracer.py  
-  Tracks Amazon product prices and compares them with a target price.
+ 
+This project is a simple Python web scraping program that tracks the price of a product from a website and compares it with a target price.
+
+
+ Features
+
+- Fetches product title from website
+- Fetches product price from website
+- Converts price into float value
+- Compares current price with target price
+- Displays result based on target price
+- Handles network and URL errors
+
+
+
+ Files
+
+- web_7.py → Main price tracer program
+
+
+ Website Used
+
+This project uses:
+
+https://books.toscrape.com/
+
+This website is made for web scraping practice.
 
  Technologies Used
 
