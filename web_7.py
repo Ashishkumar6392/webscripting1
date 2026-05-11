@@ -7,30 +7,34 @@ class PriceTracer:
     def __init__(self, url, target_price):
         self.url = url
         self.target_price = target_price
-        self.headers = {
-            "User-Agent": "Mozilla/5.0"
-        }
+        self.headers = {"User-Agent": "Mozilla/5.0"}
 
     def get_soup(self):
         try:
             response = requests.get(self.url, headers=self.headers)
+
+            if response.status_code != 200:
+                print("Failed to fetch page - check URL")
+                return None
+
             return BeautifulSoup(response.text, "lxml")
+
         except:
-            print("Something went wrong while loading the page")
+            print("Network error - failed to load page")
             return None
 
     def product_title(self):
         soup = self.get_soup()
 
         if soup is None:
-            return "Title Not Found"
+            return None
 
-        title = soup.find("span", {"id": "productTitle"})
+        title = soup.find("h1")
 
         if title:
             return title.text.strip()
-        else:
-            return "Demo Product - Amazon page blocked"
+
+        return None
 
     def product_price(self):
         soup = self.get_soup()
@@ -38,15 +42,15 @@ class PriceTracer:
         if soup is None:
             return None
 
-        price = soup.find("span", class_="a-price-whole")
+        price = soup.find("p", class_="price_color")
 
         if price:
             price_text = price.text.strip()
-            price_text = price_text.replace(",", "")
-            price_text = price_text.replace("₹", "")
+            price_text = price_text.replace("£", "")
+            price_text = price_text.replace("Â", "")
             return float(price_text)
-        else:
-            return 74999.0   # demo price for assignment testing
+
+        return None
 
     def check_price(self):
         title = self.product_title()
@@ -56,23 +60,17 @@ class PriceTracer:
         print("Current Price:", current_price)
         print("Target Price:", self.target_price)
 
-        if current_price is not None:
-            if current_price <= self.target_price:
-                print("Result: Price is below target price")
-            else:
-                print("Result: Price is still above target price")
-        else:
+        if current_price is None:
             print("Result: Price not found")
+        elif current_price <= self.target_price:
+            print("Result: Price is below target price")
+        else:
+            print("Result: Price is still above target price")
 
 
-url = "https://www.amazon.in/dp/B0FNWQMRVX/"
-target_price = 80000
+url = "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+target_price = 60.00
 
 device = PriceTracer(url, target_price)
 device.check_price()
-
-print(device.product_title())
-
-
-print(device.product_price())
 
